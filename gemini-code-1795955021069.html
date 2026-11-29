@@ -1,0 +1,2994 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akıllı Yurt Sistemi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --navy-950: #090d16;
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --success: #059669;
+      --success-dark: #047857;
+      --success-soft: #d1fae5;
+      --danger: #dc2626;
+      --danger-dark: #b91c1c;
+      --danger-soft: #fee2e2;
+      --text: #0f172a;
+      --text-body: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --girl-bg: #fdf2f8;
+      --girl-border: #f9a8d4;
+      --girl-text: #9d174d;
+      --boy-bg: #eff6ff;
+      --boy-border: #93c5fd;
+      --boy-text: #1e40af;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 22px;
+      --shadow-card: 0 8px 24px -10px rgba(15, 23, 42, 0.1);
+      --shadow-soft: 0 2px 10px -3px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Üst Bar */
+    header {
+      background: linear-gradient(90deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-800) 100%);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 6px 20px -6px rgba(9, 13, 22, 0.35);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .hamburger-btn {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 1.25rem;
+      box-shadow: none;
+      flex-shrink: 0;
+    }
+
+    .hamburger-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: none;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    header .badge {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    header #sessionBar {
+      color: #e2e8f0;
+      font-size: 0.84rem;
+    }
+
+    header #sessionBar .muted {
+      color: #94a3b8;
+    }
+
+    /* Kenar Çekmecesi (3 Çizgi Menü) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(300px, 86vw);
+      background: var(--navy-950);
+      color: #f8fafc;
+      z-index: 60;
+      transform: translateX(-100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 16px 0 40px rgba(0, 0, 0, 0.35);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: 18px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-title {
+      font-weight: 750;
+      font-size: 1rem;
+      color: #ffffff;
+    }
+
+    .drawer-close {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 1rem;
+      box-shadow: none;
+    }
+
+    .drawer-close:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: none;
+    }
+
+    .drawer-nav {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .drawer-item {
+      width: 100%;
+      justify-content: flex-start;
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: none;
+      text-align: left;
+    }
+
+    .drawer-item:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      transform: none;
+    }
+
+    .drawer-item.active {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.5);
+    }
+
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .badge.girl {
+      background: var(--girl-bg);
+      color: var(--girl-text);
+      border: 1px solid var(--girl-border);
+    }
+
+    .badge.boy {
+      background: var(--boy-bg);
+      color: var(--boy-text);
+      border: 1px solid var(--boy-border);
+    }
+
+    .badge.neutral {
+      background: var(--surface-alt);
+      color: var(--text-body);
+      border: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 20px auto;
+      padding: 0 16px 64px;
+    }
+
+    /* Hoş Geldiniz Kartı */
+    .welcome-hero {
+      background: linear-gradient(125deg, var(--navy-950) 0%, var(--navy-900) 60%, #172554 100%);
+      color: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 26px 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 16px 32px -16px rgba(15, 23, 42, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .welcome-title {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+    }
+
+    .welcome-desc {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      max-width: 620px;
+    }
+
+    .auth-switcher {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .auth-switch-btn {
+      background: transparent;
+      color: #cbd5e1;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    .auth-switch-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      transform: none;
+    }
+
+    .auth-switch-btn.active {
+      background: #ffffff;
+      color: var(--navy-950);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .active-module-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-soft);
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.22rem;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    h4 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin: 12px 0 5px;
+      color: var(--text-body);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      background: var(--surface-alt);
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    button {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      font-weight: 650;
+      cursor: pointer;
+      font-size: 0.86rem;
+      transition: background 0.15s ease, transform 0.05s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+    }
+
+    button.secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    button.secondary:hover {
+      background: #e2e8f0;
+    }
+
+    button.success {
+      background: var(--success);
+    }
+
+    button.success:hover {
+      background: var(--success-dark);
+    }
+
+    button.danger {
+      background: var(--danger);
+    }
+
+    button.danger:hover {
+      background: var(--danger-dark);
+    }
+
+    button.sm {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    button.link-btn {
+      background: transparent;
+      color: var(--primary);
+      padding: 4px 2px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    button.link-btn:hover {
+      background: transparent;
+      color: var(--primary-dark);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .free {
+      background: var(--success-soft);
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+
+    .busy {
+      background: var(--danger-soft);
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .pending {
+      background: var(--accent-soft);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      margin-top: 10px;
+      background: var(--surface-alt);
+    }
+
+    .room-group {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-top: 10px;
+      background: var(--surface);
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .notif-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .toast-banner {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      font-weight: 650;
+      font-size: 0.88rem;
+      border: 1px solid transparent;
+    }
+
+    .toast-info {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-color: #93c5fd;
+    }
+
+    .toast-success {
+      background: var(--success-soft);
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+
+    .toast-error {
+      background: var(--danger-soft);
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .deleted-msg {
+      color: var(--muted);
+      font-style: italic;
+      font-size: 0.86rem;
+    }
+
+    .post-img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: var(--radius-md);
+      margin-top: 10px;
+      display: block;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .duty-img {
+      max-width: 100%;
+      max-height: 460px;
+      border-radius: var(--radius-md);
+      margin-top: 10px;
+      display: block;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .chat-box {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--surface-alt);
+      margin-bottom: 12px;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .stat-chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      font-size: 0.86rem;
+      color: var(--text-body);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      margin-top: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.gym-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+
+    table.gym-table th,
+    table.gym-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 11px 14px;
+      text-align: left;
+      vertical-align: middle;
+      font-size: 0.88rem;
+    }
+
+    table.gym-table th {
+      background: var(--surface-alt);
+      color: var(--text-body);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    table.gym-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mail-log-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #14532d;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 640px) {
+      header {
+        padding: 11px 14px;
+      }
+      .brand {
+        font-size: 0.96rem;
+      }
+      .container {
+        margin: 14px auto;
+        padding: 0 12px 52px;
+      }
+      .welcome-hero {
+        padding: 20px 18px;
+      }
+      .welcome-title {
+        font-size: 1.42rem;
+      }
+      .auth-switcher {
+        width: 100%;
+      }
+      .auth-switch-btn {
+        flex: 1;
+      }
+      .card {
+        padding: 16px;
+        border-radius: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- KENAR MENÜ (3 ÇİZGİ) -->
+<div id="drawerBackdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="sideDrawer" class="side-drawer" aria-label="Menü">
+  <div class="drawer-head">
+    <span class="drawer-title">☰ Modüller</span>
+    <button type="button" class="drawer-close" onclick="closeDrawer()" aria-label="Menüyü Kapat">✕</button>
+  </div>
+  <nav id="drawerNav" class="drawer-nav"></nav>
+</aside>
+
+<header>
+  <div class="header-left">
+    <button type="button" id="menuToggleBtn" class="hamburger-btn hidden" onclick="toggleDrawer()" aria-label="Menüyü Aç">☰</button>
+    <div class="brand">
+      <span class="brand-mark">🏛️</span>
+      <span>Akıllı Yurt Sistemi</span>
+    </div>
+  </div>
+  <div id="sessionBar" class="row"></div>
+</header>
+
+<div class="container">
+  <div id="toastArea"></div>
+  <div id="notifArea"></div>
+
+  <!-- GİRİŞ / KAYIT / YÖNETİCİ ŞİFREMİ UNUTTUM -->
+  <div id="authSection">
+    <section class="welcome-hero">
+      <div>
+        <h1 class="welcome-title">Hoş Geldiniz</h1>
+        <p class="welcome-desc">Yurt işlemlerine erişmek için giriş yapın veya yeni kayıt / yurt oluşturun.</p>
+      </div>
+      <div class="auth-switcher">
+        <button type="button" id="authTabLogin" class="auth-switch-btn active" onclick="switchAuthMode('login')">Giriş Yap</button>
+        <button type="button" id="authTabRegister" class="auth-switch-btn" onclick="switchAuthMode('register')">Kayıt Ol</button>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <div id="loginCard" class="card">
+        <div class="card-header-line">
+          <h2 style="margin:0;">Giriş Yap</h2>
+          <span class="badge neutral">Üye Girişi</span>
+        </div>
+        <form onsubmit="event.preventDefault(); login();">
+          <label for="loginUsername">Kullanıcı Adı</label>
+          <input id="loginUsername" type="text" autocomplete="username" placeholder="Kullanıcı adınız" required />
+          <label for="loginPass">Şifre</label>
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Şifreniz" required />
+          <div class="row" style="margin-top:16px;">
+            <button type="submit">Giriş Yap</button>
+            <button type="button" class="link-btn" onclick="toggleAdminForgotPanel()">Yönetici Şifremi Unuttum</button>
+          </div>
+        </form>
+
+        <!-- SADECE YÖNETİCİ İÇİN ŞİFREMİ UNUTTUM -->
+        <div id="adminForgotBox" class="list-item hidden" style="margin-top:16px; background:#fff;">
+          <h4>Yönetici Şifre ve Kullanıcı Adı Sıfırlama</h4>
+          <p class="muted" style="margin:0 0 8px;">Yurt oluştururken kaydettiğiniz yönetici e-postasına yeni kullanıcı adı ve şifre gönderilir.</p>
+          <label for="forgotAdminEmail">Yönetici E-posta Adresi</label>
+          <input id="forgotAdminEmail" type="email" placeholder="yonetici@kurum.edu.tr" />
+          <label for="forgotNewUsername">Yeni Yönetici Kullanıcı Adı</label>
+          <input id="forgotNewUsername" type="text" placeholder="En az 3 karakter (boşluksuz)" />
+          <label for="forgotNewPass">Yeni Yönetici Şifresi</label>
+          <input id="forgotNewPass" type="password" placeholder="En az 4 karakter" />
+          <div class="row" style="margin-top:12px;">
+            <button type="button" class="success sm" onclick="resetAdminByEmail()">Yeni Bilgileri E-postaya Gönder ve Güncelle</button>
+            <button type="button" class="secondary sm" onclick="toggleAdminForgotPanel(false)">Kapat</button>
+          </div>
+        </div>
+
+        <div id="adminEmailDispatchLog" class="hidden"></div>
+      </div>
+
+      <div id="registerCard" class="card">
+        <div class="card-header-line">
+          <h2 style="margin:0;">Kayıt Ol / Yurt Oluştur</h2>
+          <span class="badge">Yeni Hesap</span>
+        </div>
+        <form onsubmit="event.preventDefault(); registerUser();">
+          <label for="regType">İşlem Türü</label>
+          <select id="regType" onchange="toggleRegFields()">
+            <option value="student">Öğrenci Kaydı</option>
+            <option value="belletmen">Belletmen Hoca Kaydı</option>
+            <option value="staff">Kargo Görevlisi Kaydı (Ortak)</option>
+            <option value="school_admin">Yurt Oluştur (Ortak Yönetici)</option>
+          </select>
+
+          <div id="schoolNameBox" class="hidden">
+            <label for="regSchoolName">Yurt / Okul Adı</label>
+            <input id="regSchoolName" placeholder="Örn: Cumhuriyet Yurdu" />
+            <label for="regAdminEmail">Yönetici E-posta Adresi (Şifre Kurtarma İçin)</label>
+            <input id="regAdminEmail" type="email" placeholder="Örn: yonetici@yurt.com" />
+          </div>
+
+          <label for="regName">Ad Soyad</label>
+          <input id="regName" placeholder="Adınız ve soyadınız" required />
+
+          <div id="genderBox">
+            <label for="regGender">Yurt Bölümü</label>
+            <select id="regGender">
+              <option value="girl">Kız Yurdu</option>
+              <option value="boy">Erkek Yurdu</option>
+            </select>
+          </div>
+
+          <div id="belletmenFields" class="hidden">
+            <label for="regSubject">Branş / Görev Alanı</label>
+            <input id="regSubject" placeholder="Örn: Matematik / Etüt Sorumlusu" />
+          </div>
+
+          <div id="studentFields">
+            <label for="regStudentNo">Okul Numarası</label>
+            <input id="regStudentNo" placeholder="Okul numaranız" />
+            <label for="regClass">Sınıf</label>
+            <input id="regClass" placeholder="Sınıfınız" />
+            <label for="regRoom">Oda Numarası</label>
+            <input id="regRoom" placeholder="Örn: 204" />
+          </div>
+
+          <div id="inviteCodeBox">
+            <label for="regInviteCode">Yurt Kodu</label>
+            <input id="regInviteCode" placeholder="Yöneticiden alacağınız yurt kodu" />
+          </div>
+
+          <label for="regUsername">Kullanıcı Adı</label>
+          <input id="regUsername" type="text" autocomplete="username" placeholder="En az 3 karakter (boşluksuz)" required />
+          <label for="regPass">Şifre</label>
+          <input id="regPass" type="password" autocomplete="new-password" placeholder="En az 4 karakter" required />
+
+          <div style="margin-top:16px;">
+            <button type="submit" class="success">Kaydı Tamamla</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANA UYGULAMA EKRANI -->
+  <div id="appSection" class="hidden">
+    <div class="active-module-bar">
+      <div class="row" style="gap:8px;">
+        <button type="button" class="secondary sm" onclick="openDrawer()">☰ Menü</button>
+        <span class="muted">Aktif Bölüm:</span>
+        <b id="activeModuleTitle">Çamaşırhane</b>
+      </div>
+      <div id="adminGenderFilterBar" class="row hidden" style="gap:6px;">
+        <button type="button" id="filterBtn-all" class="sm" onclick="setAdminGenderFilter('all')">Tümü</button>
+        <button type="button" id="filterBtn-girl" class="sm secondary" onclick="setAdminGenderFilter('girl')">Kız Yurdu</button>
+        <button type="button" id="filterBtn-boy" class="sm secondary" onclick="setAdminGenderFilter('boy')">Erkek Yurdu</button>
+      </div>
+    </div>
+
+    <!-- 1. ÇAMAŞIRHANE -->
+    <div id="tab-laundry" class="card">
+      <div class="card-header-line">
+        <h2 style="margin:0;">🧺 Çamaşırhane</h2>
+        <span class="badge">5 Dk Bekleme Hakkı</span>
+      </div>
+
+      <div id="adminMachineBox" class="hidden list-item" style="margin-bottom:14px;">
+        <h3>Yeni Makine Ekle</h3>
+        <div class="row" style="gap:8px;">
+          <input id="newMachineName" placeholder="Örn: Çamaşır Makinesi 1" style="flex:1; min-width:170px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addMachine();}" />
+          <select id="newMachineGender" style="max-width:150px;">
+            <option value="girl">Kız Yurdu</option>
+            <option value="boy">Erkek Yurdu</option>
+          </select>
+          <button type="button" class="success" onclick="addMachine()">Ekle</button>
+        </div>
+      </div>
+
+      <div id="machinesList" class="grid-2"></div>
+    </div>
+
+    <!-- 2. ÖDÜNÇ EŞYA PAYLAŞIMI -->
+    <div id="tab-borrow" class="card hidden">
+      <div class="card-header-line">
+        <h2 style="margin:0;">✂️ Eşya Paylaşımı</h2>
+      </div>
+      <label for="borrowItemInput">İhtiyaç duyulan eşya</label>
+      <div class="row">
+        <input id="borrowItemInput" placeholder="Örn: Ütü, şarj aleti" style="flex:1; min-width:180px;" onkeydown="if(event.key==='Enter'){event.preventDefault();createBorrowRequest();}" />
+        <button type="button" onclick="createBorrowRequest()">İstek Gönder</button>
+      </div>
+      <h3 style="margin-top:18px;">Aktif İstekler</h3>
+      <div id="borrowList"></div>
+    </div>
+
+    <!-- 3. KARGO -->
+    <div id="tab-cargo" class="card hidden">
+      <div class="card-header-line">
+        <h2 style="margin:0;">📦 Kargo Takibi</h2>
+      </div>
+      <div id="cargoAddBox" class="hidden">
+        <h3>Yeni Kargo Bildirimi</h3>
+        <label for="cargoStudentSelect">Öğrenci</label>
+        <select id="cargoStudentSelect"></select>
+        <label for="cargoNote">Kargo Notu</label>
+        <input id="cargoNote" placeholder="Örn: Aras Kargo - Danışmada" />
+        <div style="margin-top:12px;">
+          <button type="button" class="success" onclick="addCargo()">Bildirim Gönder</button>
+        </div>
+        <hr style="margin:18px 0; border:none; border-top:1px solid var(--border);" />
+      </div>
+      <h3>Kargo Kayıtları</h3>
+      <div id="cargoList"></div>
+    </div>
+
+    <!-- 4. ARA ÖĞÜN -->
+    <div id="tab-snack" class="card hidden">
+      <div class="card-header-line">
+        <h2 style="margin:0;">🥐 Ara Öğün</h2>
+        <span class="badge">4 Saat Geçerli</span>
+      </div>
+      <div id="snackPostBox" class="hidden">
+        <label for="snackTargetGender">Bölüm</label>
+        <select id="snackTargetGender"></select>
+        <label for="snackText">Menü / Duyuru</label>
+        <textarea id="snackText" placeholder="Ara öğün bilgisini yazın"></textarea>
+        <label for="snackPhoto">Fotoğraf (İsteğe bağlı, en fazla 4 MB)</label>
+        <input id="snackPhoto" type="file" accept="image/*" />
+        <div style="margin-top:12px;">
+          <button type="button" class="success" onclick="addSnackPost()">Paylaş</button>
+        </div>
+        <hr style="margin:18px 0; border:none; border-top:1px solid var(--border);" />
+      </div>
+      <h3>Aktif Duyurular</h3>
+      <div id="snackList"></div>
+    </div>
+
+    <!-- 5. YEMEKHANE & FOTOĞRAFLI NÖBETÇİ SİSTEMİ -->
+    <div id="tab-dining" class="card hidden">
+      <div class="card-header-line">
+        <h2 style="margin:0;">🍽️ Yemekhane &amp; Nöbetçi</h2>
+      </div>
+
+      <div class="list-item" style="margin-bottom:16px; background:var(--surface-alt);">
+        <div class="row">
+          <h3 style="margin:0;">🖼️ Nöbetçi Listesi</h3>
+          <span id="dutyScopeBadge" class="badge neutral">Bölüm</span>
+        </div>
+        <div id="dutyCurrentPhotoView" style="margin-top:8px;"></div>
+
+        <div id="dutyManageBox" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+          <h4>Nöbetçi Fotoğrafı Yönetimi</h4>
+          <label for="dutyGenderSelect">Bölüm</label>
+          <select id="dutyGenderSelect" onchange="renderDining()"></select>
+          <label for="dutyPhotoCaption">Başlık</label>
+          <input id="dutyPhotoCaption" placeholder="Örn: Haftalık Yemekhane Nöbetçi Listesi" />
+          <label for="dutyPhotoInput">Fotoğraf Seç (En fazla 4 MB)</label>
+          <input id="dutyPhotoInput" type="file" accept="image/*" />
+          <div class="row" style="margin-top:12px;">
+            <button type="button" class="success" onclick="uploadDutyPhoto()">Kaydet / Yükle</button>
+            <button type="button" class="danger" onclick="deleteDutyPhoto()">Fotoğrafı Sil</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="diningSummary" class="stats-row"></div>
+      <div id="studentDiningBox">
+        <label for="diningRating">Puan</label>
+        <select id="diningRating">
+          <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+          <option value="4">⭐⭐⭐⭐ (4/5)</option>
+          <option value="3">⭐⭐⭐ (3/5)</option>
+          <option value="2">⭐⭐ (2/5)</option>
+          <option value="1">⭐ (1/5)</option>
+        </select>
+        <label for="diningComment">Yorum / Şikayet</label>
+        <textarea id="diningComment" placeholder="Yorum veya şikayetinizi yazın"></textarea>
+        <div style="margin-top:10px;"><button type="button" onclick="addDiningReview()">Gönder</button></div>
+      </div>
+      <h3 style="margin-top:18px;">Değerlendirmeler</h3>
+      <div id="diningReviewsList"></div>
+    </div>
+
+    <!-- 6. HAFTALIK SPOR SALONU SAATLERİ (AYNI GÜNDE BİRDEN FAZLA SAAT/SEANS DESTEKLİ) -->
+    <div id="tab-gym" class="card hidden">
+      <div class="card-header-line">
+        <h2 style="margin:0;">🏋️ Spor Salonu Saatleri</h2>
+        <span class="badge neutral">Çoklu Seans Desteği</span>
+      </div>
+
+      <div id="gymManageBox" class="hidden list-item" style="margin-bottom:16px; background:var(--surface-alt);">
+        <h3 id="gymFormTitle">Günlük Saat / Seans Ekle</h3>
+        <div class="grid-3">
+          <div>
+            <label for="gymDaySelect">Gün</label>
+            <select id="gymDaySelect">
+              <option value="Pazartesi">Pazartesi</option>
+              <option value="Salı">Salı</option>
+              <option value="Çarşamba">Çarşamba</option>
+              <option value="Perşembe">Perşembe</option>
+              <option value="Cuma">Cuma</option>
+              <option value="Cumartesi">Cumartesi</option>
+              <option value="Pazar">Pazar</option>
+            </select>
+          </div>
+          <div>
+            <label for="gymDayHoursInput">Saat Aralığı</label>
+            <input id="gymDayHoursInput" placeholder="Örn: 08:00 - 12:00 veya 14:00 - 17:00" />
+          </div>
+          <div>
+            <label for="gymDayNoteInput">Seans / Bölüm Notu</label>
+            <input id="gymDayNoteInput" placeholder="Örn: Sabah Seansı / Kız Bölümü" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button type="button" id="gymSaveBtn" class="success" onclick="saveGymDayRow()">Saat / Seans Ekle</button>
+          <button type="button" id="gymCancelEditBtn" class="secondary hidden" onclick="cancelGymEdit()">Vazgeç</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="gym-table">
+          <thead>
+            <tr>
+              <th style="width:130px;">Gün</th>
+              <th style="width:175px;">Saat</th>
+              <th>Açıklama</th>
+              <th id="gymActionHeader" class="hidden" style="width:155px;">İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="gymWeeklyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 7. YURT ŞİKAYET -->
+    <div id="tab-complaints" class="card hidden">
+      <div class="card-header-line">
+        <h2 style="margin:0;">🛠️ Şikayetler</h2>
+      </div>
+      <div id="studentComplaintBox">
+        <label for="complaintText">Şikayet / Arıza</label>
+        <textarea id="complaintText" placeholder="Detay yazın"></textarea>
+        <div style="margin-top:10px;"><button type="button" class="danger" onclick="addComplaint()">Gönder</button></div>
+      </div>
+      <h3 style="margin-top:18px;">Kayıtlar</h3>
+      <div id="complaintsList"></div>
+    </div>
+
+    <!-- 8. ANLIK MESAJ -->
+    <div id="tab-chat" class="card hidden">
+      <div class="card-header-line">
+        <h2 style="margin:0;">💬 Anlık Mesaj</h2>
+      </div>
+      <div id="chatMessages" class="chat-box"></div>
+      <div class="row">
+        <input id="chatInput" placeholder="Mesaj yaz..." style="flex:1; min-width:180px;" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMessage();}" />
+        <button type="button" onclick="sendChatMessage()">Gönder</button>
+      </div>
+    </div>
+
+    <!-- 9. YURT KURALLARI -->
+    <div id="tab-rules" class="card hidden">
+      <div class="card-header-line">
+        <h2 style="margin:0;">📜 Yurt Kuralları</h2>
+      </div>
+      <div id="rulesReadView" class="list-item" style="white-space:pre-line;"></div>
+      <div id="rulesEditBox" class="hidden" style="margin-top:14px;">
+        <h3>Kuralları Düzenle</h3>
+        <textarea id="rulesTextarea" style="min-height:130px;"></textarea>
+        <div style="margin-top:10px;"><button type="button" class="success" onclick="saveRules()">Kaydet</button></div>
+      </div>
+    </div>
+
+    <!-- 10. YÖNETİCİ PANELİ -->
+    <div id="tab-admin" class="card hidden">
+      <div class="card-header-line">
+        <h2 style="margin:0;">🛡️ Yönetici Paneli</h2>
+        <span class="badge">Yurt Kodu: <b id="adminSchoolCode" style="margin-left:3px;">-</b></span>
+      </div>
+      <div id="adminRoleHint" class="muted" style="margin-bottom:12px;"></div>
+
+      <div id="adminEmailConfigBox" class="list-item hidden" style="margin-bottom:18px; background:var(--surface-alt);">
+        <h3>Yönetici E-posta Ayarı</h3>
+        <div class="row" style="gap:8px;">
+          <input id="adminEmailInput" type="email" placeholder="yonetici@kurum.edu.tr" style="flex:1; min-width:200px;" />
+          <button type="button" class="success sm" onclick="saveAdminEmail()">E-postayı Kaydet</button>
+        </div>
+      </div>
+
+      <!-- SADECE YÖNETİCİ: BELLETMEN HOCA & ÖĞRENCİ KULLANICI ADI / ŞİFRE ATAMA -->
+      <div id="adminCredentialResetBox" class="list-item hidden" style="margin-bottom:18px; background:var(--surface-alt);">
+        <h3>Belletmen Hoca &amp; Öğrenci Yeni Kullanıcı Adı / Şifre Oluştur</h3>
+        <div class="grid-3">
+          <div>
+            <label for="resetTargetUserSelect">Kullanıcı Seç (Belletmen / Öğrenci)</label>
+            <select id="resetTargetUserSelect"></select>
+          </div>
+          <div>
+            <label for="resetNewUsername">Yeni Kullanıcı Adı</label>
+            <input id="resetNewUsername" placeholder="En az 3 karakter (boşluksuz)" />
+          </div>
+          <div>
+            <label for="resetNewPassword">Yeni Şifre</label>
+            <input id="resetNewPassword" type="text" placeholder="En az 4 karakter" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button type="button" class="success sm" onclick="assignNewCredentialsByAdmin()">Yeni Kullanıcı Adı ve Şifre Ver</button>
+        </div>
+      </div>
+
+      <h3>Onay Bekleyenler</h3>
+      <div id="pendingUsersList"></div>
+
+      <h3 style="margin-top:22px;">Onaylı Kullanıcılar</h3>
+      <div class="grid-3">
+        <div class="card" style="padding:14px; background:var(--surface-alt);">
+          <h4>🎓 Öğrenciler (Odaya Göre)</h4>
+          <div id="approvedStudentsByRoom"></div>
+        </div>
+        <div class="card" style="padding:14px; background:var(--surface-alt);">
+          <h4>👨‍🏫 Belletmen Hocalar</h4>
+          <div id="approvedBelletmenList"></div>
+        </div>
+        <div class="card" style="padding:14px; background:var(--surface-alt);">
+          <h4>📦 Kargo Görevlileri</h4>
+          <div id="approvedStaffList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DB_KEY = "akilli_yurt_db_v10";
+  const GRACE_MS = 5 * 60 * 1000;
+  const SNACK_TTL_MS = 4 * 60 * 60 * 1000;
+  const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
+  const WEEK_DAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+
+  function openDrawer() {
+    if (!currentUser) return;
+    document.getElementById("sideDrawer").classList.add("open");
+    document.getElementById("drawerBackdrop").classList.add("open");
+  }
+
+  function closeDrawer() {
+    document.getElementById("sideDrawer").classList.remove("open");
+    document.getElementById("drawerBackdrop").classList.remove("open");
+  }
+
+  function toggleDrawer() {
+    const drawer = document.getElementById("sideDrawer");
+    if (drawer.classList.contains("open")) closeDrawer();
+    else openDrawer();
+  }
+
+  function switchAuthMode(mode) {
+    const loginBtn = document.getElementById("authTabLogin");
+    const regBtn = document.getElementById("authTabRegister");
+    const loginCard = document.getElementById("loginCard");
+    const regCard = document.getElementById("registerCard");
+    if (!loginBtn || !regBtn || !loginCard || !regCard) return;
+
+    loginBtn.classList.toggle("active", mode === "login");
+    regBtn.classList.toggle("active", mode === "register");
+    loginCard.classList.toggle("hidden", mode !== "login");
+    regCard.classList.toggle("hidden", mode !== "register");
+  }
+
+  function toggleAdminForgotPanel(forceState) {
+    const box = document.getElementById("adminForgotBox");
+    if (!box) return;
+    const nextHidden = typeof forceState === "boolean" ? !forceState : !box.classList.contains("hidden");
+    box.classList.toggle("hidden", nextHidden);
+    if (!nextHidden && db.school && db.school.adminEmail) {
+      const emailInput = document.getElementById("forgotAdminEmail");
+      if (emailInput && !emailInput.value) emailInput.value = db.school.adminEmail;
+    }
+  }
+
+  function defaultWeeklyGym() {
+    return WEEK_DAYS.map((day, idx) => ({
+      id: "gym_" + idx + "_" + day,
+      day,
+      hours: "08:00 - 22:00",
+      note: "Genel kullanım"
+    }));
+  }
+
+  function defaultDB() {
+    return {
+      school: null,
+      users: [],
+      machines: [],
+      borrowRequests: [],
+      cargos: [],
+      snacks: [],
+      dutyPhotos: {
+        girl: null,
+        boy: null
+      },
+      gymWeekly: defaultWeeklyGym(),
+      diningReviews: [],
+      complaints: [],
+      messages: [],
+      notifications: [],
+      lastAdminMail: null
+    };
+  }
+
+  function normalizeGymWeekly(rawWeekly) {
+    if (!Array.isArray(rawWeekly) || !rawWeekly.length) {
+      return defaultWeeklyGym();
+    }
+    return rawWeekly
+      .filter(item => item && item.day)
+      .map((item, idx) => ({
+        id: item.id || ("gym_" + idx + "_" + Math.random().toString(36).slice(2, 6)),
+        day: WEEK_DAYS.includes(item.day) ? item.day : "Pazartesi",
+        hours: item.hours ?? "08:00 - 22:00",
+        note: item.note ?? ""
+      }));
+  }
+
+  function loadDB() {
+    try {
+      const raw = localStorage.getItem(DB_KEY);
+      if (!raw) return defaultDB();
+      const parsed = JSON.parse(raw);
+      const base = defaultDB();
+      return {
+        ...base,
+        ...parsed,
+        dutyPhotos: { ...base.dutyPhotos, ...(parsed.dutyPhotos || {}) },
+        gymWeekly: normalizeGymWeekly(parsed.gymWeekly)
+      };
+    } catch (err) {
+      console.error("DB okuma hatası:", err);
+      return defaultDB();
+    }
+  }
+
+  let db = loadDB();
+  let currentUser = null;
+  let activeTab = "laundry";
+  let adminGenderFilter = "all";
+  let editingGymId = null;
+  let toastTimer = null;
+
+  function escapeHTML(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showToast(message, type = "info") {
+    const area = document.getElementById("toastArea");
+    if (!area) return;
+    const cls = type === "error" ? "toast-error" : type === "success" ? "toast-success" : "toast-info";
+    area.innerHTML = `<div class="toast-banner ${cls}">${escapeHTML(message)}</div>`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      if (area) area.innerHTML = "";
+    }, 4500);
+  }
+
+  function saveDB() {
+    try {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      return true;
+    } catch (err) {
+      console.error("DB kayıt hatası:", err);
+      showToast("Depolama alanı dolu veya erişilemiyor.", "error");
+      return false;
+    }
+  }
+
+  function isFullAdmin(role) {
+    return role === "school_admin";
+  }
+
+  function isBelletmen(role) {
+    return role === "belletmen";
+  }
+
+  function isManager(role) {
+    return role === "school_admin" || role === "belletmen";
+  }
+
+  function getGenderLabel(gender) {
+    if (gender === "girl") return "Kız Yurdu";
+    if (gender === "boy") return "Erkek Yurdu";
+    return "Ortak";
+  }
+
+  function getGenderBadgeHTML(gender) {
+    if (gender === "girl") return `<span class="badge girl">Kız Yurdu</span>`;
+    if (gender === "boy") return `<span class="badge boy">Erkek Yurdu</span>`;
+    return `<span class="badge neutral">Ortak</span>`;
+  }
+
+  function matchesGenderScope(itemGender, user) {
+    if (!user) return false;
+    if (isFullAdmin(user.role)) {
+      if (adminGenderFilter === "all") return true;
+      return itemGender === adminGenderFilter;
+    }
+    if (user.role === "staff") return true;
+    return !itemGender || itemGender === user.gender;
+  }
+
+  function pushNotif(target, text, gender = null) {
+    db.notifications.unshift({
+      id: "n_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+      target,
+      gender,
+      text: String(text),
+      createdAt: Date.now()
+    });
+    if (db.notifications.length > 150) {
+      db.notifications = db.notifications.slice(0, 150);
+    }
+  }
+
+  function isNotifForUser(n, user) {
+    if (n.target === user.id) return true;
+    if (n.target === "school_admin" && isFullAdmin(user.role)) return true;
+    if (n.target === "belletmen" && isBelletmen(user.role)) {
+      return !n.gender || n.gender === user.gender;
+    }
+    if (n.target === "all") {
+      if (isFullAdmin(user.role) || user.role === "staff") return true;
+      return !n.gender || n.gender === user.gender;
+    }
+    return false;
+  }
+
+  function clearNotifications() {
+    if (!currentUser) return;
+    db.notifications = db.notifications.filter(n => !isNotifForUser(n, currentUser));
+    saveDB();
+    renderNotifications();
+  }
+
+  function renderNotifications() {
+    const area = document.getElementById("notifArea");
+    if (!currentUser || !area) return;
+    const myNotifs = db.notifications.filter(n => isNotifForUser(n, currentUser)).slice(0, 5);
+    if (!myNotifs.length) {
+      area.innerHTML = "";
+      return;
+    }
+    area.innerHTML = `
+      <div class="notif-box">
+        <div class="row" style="margin-bottom:6px;">
+          <b>🔔 Bildirimler</b>
+          <button type="button" class="secondary sm" onclick="clearNotifications()">Temizle</button>
+        </div>
+        <div>${myNotifs.map(n => "• " + escapeHTML(n.text)).join("<br>")}</div>
+      </div>
+    `;
+  }
+
+  function cleanupExpiredSnacks(now = Date.now()) {
+    const beforeLen = db.snacks.length;
+    db.snacks = db.snacks.filter(s => {
+      const created = Number(s.createdAt) || 0;
+      return now - created < SNACK_TTL_MS;
+    });
+    return db.snacks.length !== beforeLen;
+  }
+
+  function setAdminGenderFilter(val) {
+    adminGenderFilter = val;
+    renderAll();
+  }
+
+  function toggleRegFields() {
+    const type = document.getElementById("regType").value;
+    document.getElementById("schoolNameBox").classList.toggle("hidden", type !== "school_admin");
+    document.getElementById("inviteCodeBox").classList.toggle("hidden", type === "school_admin");
+    document.getElementById("genderBox").classList.toggle("hidden", type === "school_admin" || type === "staff");
+    document.getElementById("studentFields").classList.toggle("hidden", type !== "student");
+    document.getElementById("belletmenFields").classList.toggle("hidden", type !== "belletmen");
+  }
+
+  function resetRegisterForm() {
+    ["regSchoolName", "regAdminEmail", "regName", "regSubject", "regStudentNo", "regClass", "regRoom", "regInviteCode", "regUsername", "regPass"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+  }
+
+  function normalizeRoomName(rawRoom) {
+    const cleaned = String(rawRoom || "").trim();
+    return cleaned || "Oda Belirtilmedi";
+  }
+
+  function registerUser() {
+    const type = document.getElementById("regType").value;
+    const name = document.getElementById("regName").value.trim();
+    const username = document.getElementById("regUsername").value.trim();
+    const pass = document.getElementById("regPass").value;
+
+    if (!name || username.length < 3 || /\s/.test(username) || pass.length < 4) {
+      return showToast("Ad soyad, boşluksuz en az 3 karakter kullanıcı adı ve en az 4 karakter şifre girin.", "error");
+    }
+    if (db.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+      return showToast("Bu kullanıcı adı zaten alınmış.", "error");
+    }
+
+    if (type === "school_admin") {
+      const schoolName = document.getElementById("regSchoolName").value.trim();
+      const adminEmail = document.getElementById("regAdminEmail").value.trim();
+      if (!schoolName) return showToast("Lütfen yurt veya okul adını girin.", "error");
+      if (!adminEmail || !adminEmail.includes("@")) {
+        return showToast("Şifre kurtarma için geçerli bir yönetici e-posta adresi girin.", "error");
+      }
+      if (db.school) {
+        return showToast("Sistemde zaten tanımlı bir yurt bulunuyor.", "error");
+      }
+      const code = "YURT" + Math.floor(100 + Math.random() * 900);
+      db.school = {
+        name: schoolName,
+        code,
+        adminEmail,
+        rules: "1. Sessizlik saatlerine uyulmalıdır.\n2. Ortak alanlar temiz bırakılmalıdır.\n3. Çamaşırhane sırasına riayet edilmelidir."
+      };
+      const newAdmin = {
+        id: "u_" + Date.now(),
+        name,
+        username,
+        pass,
+        email: adminEmail,
+        role: "school_admin",
+        gender: "all",
+        status: "approved",
+        schoolCode: code,
+        room: "Ortak Yönetim"
+      };
+      db.users.push(newAdmin);
+      if (saveDB()) {
+        resetRegisterForm();
+        switchAuthMode("login");
+        showToast(`Yurt oluşturuldu. Yurt Kodu: ${code}`, "success");
+      }
+      return;
+    }
+
+    if (!db.school) {
+      return showToast("Önce bir yönetici kaydıyla yurt oluşturun.", "error");
+    }
+    const code = document.getElementById("regInviteCode").value.trim();
+    if (code !== db.school.code) {
+      return showToast("Geçersiz yurt kodu.", "error");
+    }
+
+    const gender = (type === "student" || type === "belletmen")
+      ? document.getElementById("regGender").value
+      : "all";
+
+    const subject = type === "belletmen"
+      ? (document.getElementById("regSubject").value.trim() || "Belletmen Hoca")
+      : "";
+
+    const room = type === "student"
+      ? normalizeRoomName(document.getElementById("regRoom").value)
+      : (type === "belletmen" ? subject : "Kargo Görevlisi");
+
+    const newUser = {
+      id: "u_" + Date.now(),
+      name,
+      username,
+      pass,
+      role: type,
+      gender,
+      subject,
+      status: "pending",
+      schoolCode: code,
+      studentNo: type === "student" ? document.getElementById("regStudentNo").value.trim() : "",
+      className: type === "student" ? document.getElementById("regClass").value.trim() : "",
+      room
+    };
+    db.users.push(newUser);
+    pushNotif("school_admin", `Yeni kayıt isteği (${getGenderLabel(gender)}): ${name}`);
+    if (saveDB()) {
+      resetRegisterForm();
+      switchAuthMode("login");
+      showToast("Kaydınız alındı. Yönetici onayından sonra giriş yapabilirsiniz.", "success");
+    }
+  }
+
+  function resetAdminByEmail() {
+    const adminUser = db.users.find(u => u.role === "school_admin");
+    if (!adminUser || !db.school) {
+      return showToast("Kayıtlı bir yönetici hesabı bulunamadı.", "error");
+    }
+
+    const inputEmail = (document.getElementById("forgotAdminEmail").value || "").trim().toLowerCase();
+    const savedEmail = (adminUser.email || db.school.adminEmail || "").trim().toLowerCase();
+    const newUsername = (document.getElementById("forgotNewUsername").value || "").trim();
+    const newPass = document.getElementById("forgotNewPass").value || "";
+
+    if (!savedEmail) {
+      return showToast("Sistemde kayıtlı yönetici e-postası bulunmuyor.", "error");
+    }
+    if (!inputEmail || inputEmail !== savedEmail) {
+      return showToast("Girilen e-posta, kayıtlı yönetici e-postasıyla eşleşmiyor.", "error");
+    }
+    if (newUsername.length < 3 || /\s/.test(newUsername)) {
+      return showToast("Yeni kullanıcı adı boşluksuz ve en az 3 karakter olmalıdır.", "error");
+    }
+    if (newPass.length < 4) {
+      return showToast("Yeni şifre en az 4 karakter olmalıdır.", "error");
+    }
+    if (db.users.some(u => u.id !== adminUser.id && u.username.toLowerCase() === newUsername.toLowerCase())) {
+      return showToast("Bu kullanıcı adı başka bir kullanıcı tarafından kullanılıyor.", "error");
+    }
+
+    adminUser.username = newUsername;
+    adminUser.pass = newPass;
+    adminUser.email = savedEmail;
+
+    const dispatchInfo = {
+      to: savedEmail,
+      username: newUsername,
+      password: newPass,
+      sentAt: new Date().toLocaleString("tr-TR")
+    };
+    db.lastAdminMail = dispatchInfo;
+
+    if (saveDB()) {
+      document.getElementById("loginUsername").value = newUsername;
+      document.getElementById("loginPass").value = "";
+      document.getElementById("forgotNewUsername").value = "";
+      document.getElementById("forgotNewPass").value = "";
+      renderAdminMailLog();
+      showToast(`Yeni kullanıcı adı ve şifre ${savedEmail} adresine gönderildi.`, "success");
+    }
+  }
+
+  function renderAdminMailLog() {
+    const logEl = document.getElementById("adminEmailDispatchLog");
+    if (!logEl) return;
+    if (!db.lastAdminMail) {
+      logEl.classList.add("hidden");
+      logEl.innerHTML = "";
+      return;
+    }
+    logEl.classList.remove("hidden");
+    logEl.innerHTML = `
+      <div class="mail-log-box">
+        <b>✉️ E-posta Bildirimi Gönderildi</b> (${escapeHTML(db.lastAdminMail.sentAt)})<br>
+        <b>Alıcı:</b> ${escapeHTML(db.lastAdminMail.to)}<br>
+        <b>Yeni Kullanıcı Adı:</b> ${escapeHTML(db.lastAdminMail.username)}<br>
+        <b>Yeni Şifre:</b> ${escapeHTML(db.lastAdminMail.password)}
+      </div>
+    `;
+  }
+
+  function login() {
+    const username = document.getElementById("loginUsername").value.trim();
+    const pass = document.getElementById("loginPass").value;
+    const user = db.users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.pass === pass);
+    if (!user) return showToast("Kullanıcı adı veya şifre hatalı.", "error");
+    if (user.status !== "approved") return showToast("Hesabınız henüz onaylanmadı.", "error");
+
+    currentUser = user;
+    if (isFullAdmin(user.role)) {
+      adminGenderFilter = "all";
+    }
+    document.getElementById("loginPass").value = "";
+    document.getElementById("authSection").classList.add("hidden");
+    document.getElementById("appSection").classList.remove("hidden");
+    document.getElementById("menuToggleBtn").classList.remove("hidden");
+
+    const allowedTabs = getAllowedTabsForUser(user.role);
+    if (!allowedTabs.some(t => t.id === activeTab)) {
+      activeTab = user.role === "staff" ? "cargo" : "laundry";
+    }
+    showToast(`Hoş geldiniz, ${user.name}.`, "success");
+    renderAll();
+  }
+
+  function logout() {
+    currentUser = null;
+    closeDrawer();
+    document.getElementById("menuToggleBtn").classList.add("hidden");
+    document.getElementById("appSection").classList.add("hidden");
+    document.getElementById("authSection").classList.remove("hidden");
+    document.getElementById("notifArea").innerHTML = "";
+    renderAdminMailLog();
+    switchAuthMode("login");
+  }
+
+  function getUserRoleLabel(u) {
+    if (u.role === "school_admin") return "Ortak Yönetici";
+    if (u.role === "belletmen") {
+      const dept = getGenderLabel(u.gender);
+      return u.subject ? `${u.subject} • ${dept}` : `Belletmen • ${dept}`;
+    }
+    if (u.role === "staff") return "Kargo Görevlisi";
+    return `${u.room} • ${getGenderLabel(u.gender)}`;
+  }
+
+  function getAllowedTabsForUser(role) {
+    return [
+      { id: "laundry", label: "🧺 Çamaşırhane", roles: ["student", "school_admin", "belletmen"] },
+      { id: "borrow", label: "✂️ Eşya Paylaşımı", roles: ["student", "school_admin", "belletmen"] },
+      { id: "cargo", label: "📦 Kargo", roles: ["student", "staff", "school_admin", "belletmen"] },
+      { id: "snack", label: "🥐 Ara Öğün", roles: ["student", "staff", "school_admin", "belletmen"] },
+      { id: "dining", label: "🍽️ Yemekhane & Nöbetçi", roles: ["student", "school_admin", "belletmen"] },
+      { id: "gym", label: "🏋️ Spor Salonu", roles: ["student", "staff", "school_admin", "belletmen"] },
+      { id: "complaints", label: "🛠️ Şikayetler", roles: ["student", "school_admin", "belletmen"] },
+      { id: "chat", label: "💬 Anlık Mesaj", roles: ["student", "staff", "school_admin", "belletmen"] },
+      { id: "rules", label: "📜 Yurt Kuralları", roles: ["student", "staff", "school_admin", "belletmen"] },
+      { id: "admin", label: "🛡️ Yönetici", roles: ["school_admin", "belletmen"] }
+    ].filter(t => t.roles.includes(role));
+  }
+
+  function renderAll() {
+    if (!currentUser) return;
+    const latestUser = db.users.find(u => u.id === currentUser.id);
+    if (!latestUser || latestUser.status !== "approved") {
+      logout();
+      return;
+    }
+    currentUser = latestUser;
+
+    const now = Date.now();
+    const snacksExpired = cleanupExpiredSnacks(now);
+    const machinesChanged = processMachinesState(now);
+    if (snacksExpired || machinesChanged) saveDB();
+
+    const fullAdmin = isFullAdmin(currentUser.role);
+    const filterBar = document.getElementById("adminGenderFilterBar");
+    filterBar.classList.toggle("hidden", !fullAdmin);
+    if (fullAdmin) {
+      ["all", "girl", "boy"].forEach(mode => {
+        const btn = document.getElementById("filterBtn-" + mode);
+        if (btn) btn.className = adminGenderFilter === mode ? "sm" : "sm secondary";
+      });
+    }
+
+    const schoolTitle = db.school ? `${db.school.name} (${db.school.code})` : "Yurt";
+    const genderBadge = (currentUser.role === "student" || currentUser.role === "belletmen")
+      ? getGenderBadgeHTML(currentUser.gender)
+      : (fullAdmin ? `<span class="badge neutral">Yönetici</span>` : `<span class="badge neutral">Kargo</span>`);
+
+    document.getElementById("sessionBar").innerHTML = `
+      <span class="badge">${escapeHTML(schoolTitle)}</span>
+      ${genderBadge}
+      <span><b>${escapeHTML(currentUser.name)}</b></span>
+      <button type="button" class="secondary sm" onclick="logout()">Çıkış</button>
+    `;
+
+    renderNotifications();
+
+    const allTabs = getAllowedTabsForUser(currentUser.role);
+    if (!allTabs.some(t => t.id === activeTab)) {
+      activeTab = allTabs[0] ? allTabs[0].id : "rules";
+    }
+
+    const currentTabObj = allTabs.find(t => t.id === activeTab) || allTabs[0];
+    document.getElementById("activeModuleTitle").textContent = currentTabObj ? currentTabObj.label : "";
+
+    document.getElementById("drawerNav").innerHTML = allTabs.map(t =>
+      `<button type="button" class="drawer-item ${activeTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">${escapeHTML(t.label)}</button>`
+    ).join("");
+
+    ["laundry", "borrow", "cargo", "snack", "dining", "gym", "complaints", "chat", "rules", "admin"].forEach(id => {
+      document.getElementById("tab-" + id).classList.toggle("hidden", id !== activeTab);
+    });
+
+    renderMachines();
+    renderBorrow();
+    renderCargo();
+    renderSnacks();
+    renderDining();
+    renderGymWeeklyTable();
+    renderComplaints();
+    renderChat();
+    renderRules();
+    renderAdmin();
+  }
+
+  function switchTab(id) {
+    activeTab = id;
+    closeDrawer();
+    renderAll();
+  }
+
+  // --- ÇAMAŞIRHANE ---
+  function enterGraceForNext(m, now) {
+    m.state = "grace";
+    m.endTime = null;
+    m.graceEndTime = now + GRACE_MS;
+    const nextPerson = m.queue[0];
+    if (nextPerson && m.notifiedQueueUserId !== nextPerson.id) {
+      pushNotif(nextPerson.id, `${m.name} için sıra sende. 5 dakika içinde başlatmazsan sıra boşa düşecek.`);
+      m.notifiedQueueUserId = nextPerson.id;
+    }
+  }
+
+  function resetMachineToFree(m) {
+    m.state = "free";
+    m.endTime = null;
+    m.graceEndTime = null;
+    m.userId = null;
+    m.userName = null;
+    m.notifiedQueueUserId = null;
+    m.notifiedOwner = false;
+  }
+
+  function processMachinesState(now) {
+    let changed = false;
+    db.machines.forEach(m => {
+      if (m.state === "running" && m.endTime && now >= m.endTime) {
+        if (m.userId && !m.notifiedOwner) {
+          pushNotif(m.userId, `${m.name} program süresi doldu, çamaşırını almayı unutma.`);
+          m.notifiedOwner = true;
+        }
+        if (m.queue.length > 0) {
+          enterGraceForNext(m, now);
+        } else {
+          resetMachineToFree(m);
+        }
+        changed = true;
+      } else if (m.state === "grace" && m.graceEndTime && now >= m.graceEndTime) {
+        const missedUser = m.queue.shift();
+        if (missedUser) {
+          pushNotif(missedUser.id, `${m.name} için 5 dakikalık bekleme süreniz dolduğu için sıranız atlandı.`);
+        }
+        m.notifiedQueueUserId = null;
+        if (m.queue.length > 0) {
+          enterGraceForNext(m, now);
+        } else {
+          resetMachineToFree(m);
+        }
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
+  function addMachine() {
+    if (!isFullAdmin(currentUser.role)) return showToast("Sadece yönetici makine ekleyebilir.", "error");
+    const input = document.getElementById("newMachineName");
+    const genderSelect = document.getElementById("newMachineGender");
+    const name = input.value.trim();
+    const gender = genderSelect.value || "girl";
+    if (!name) return showToast("Makine adı girin.", "error");
+    db.machines.push({
+      id: "m_" + Date.now(),
+      name,
+      gender,
+      state: "free",
+      endTime: null,
+      graceEndTime: null,
+      userId: null,
+      userName: null,
+      queue: [],
+      notifiedQueueUserId: null,
+      notifiedOwner: false
+    });
+    input.value = "";
+    if (saveDB()) {
+      renderMachines();
+      showToast("Makine eklendi.", "success");
+    }
+  }
+
+  function deleteMachine(mId) {
+    if (!isFullAdmin(currentUser.role)) return showToast("Yetkiniz yok.", "error");
+    const m = db.machines.find(x => x.id === mId);
+    if (!m) return;
+    if (!confirm(`"${m.name}" silinsin mi?`)) return;
+    db.machines = db.machines.filter(x => x.id !== mId);
+    if (saveDB()) {
+      renderMachines();
+      showToast("Makine silindi.", "info");
+    }
+  }
+
+  function startMachine(mId) {
+    const minsInput = document.getElementById("mins-" + mId);
+    const mins = parseInt(minsInput ? minsInput.value : "", 10);
+    if (!mins || mins < 1 || mins > 300) {
+      return showToast("1 ile 300 dakika arasında süre girin.", "error");
+    }
+    const m = db.machines.find(x => x.id === mId);
+    if (!m || m.state !== "free") return showToast("Makine boş değil.", "error");
+
+    m.state = "running";
+    m.endTime = Date.now() + mins * 60 * 1000;
+    m.graceEndTime = null;
+    m.userId = currentUser.id;
+    m.userName = currentUser.name;
+    m.notifiedQueueUserId = null;
+    m.notifiedOwner = false;
+    if (saveDB()) {
+      renderMachines();
+      showToast(`${m.name} (${mins} dk) başlatıldı.`, "success");
+    }
+  }
+
+  function joinQueue(mId) {
+    const m = db.machines.find(x => x.id === mId);
+    if (!m) return;
+    if (m.userId === currentUser.id) return showToast("Kendi başlattığın makinede sıraya giremezsin.", "error");
+    if (m.queue.some(q => q.id === currentUser.id)) return showToast("Zaten sıradaydın.", "info");
+
+    m.queue.push({ id: currentUser.id, name: currentUser.name });
+    if (saveDB()) {
+      renderMachines();
+      showToast("Sıraya girildi.", "success");
+    }
+  }
+
+  function leaveQueue(mId) {
+    const m = db.machines.find(x => x.id === mId);
+    if (!m) return;
+    const wasFirst = m.queue.length > 0 && m.queue[0].id === currentUser.id;
+    m.queue = m.queue.filter(q => q.id !== currentUser.id);
+    if (wasFirst && m.state === "grace") {
+      m.notifiedQueueUserId = null;
+      if (m.queue.length > 0) {
+        enterGraceForNext(m, Date.now());
+      } else {
+        resetMachineToFree(m);
+      }
+    }
+    if (saveDB()) {
+      renderAll();
+      showToast("Sıradan çıkıldı.", "info");
+    }
+  }
+
+  function claimGraceMachine(mId) {
+    const m = db.machines.find(x => x.id === mId);
+    if (!m || m.state !== "grace" || !m.queue.length || m.queue[0].id !== currentUser.id) return;
+    const minsInput = document.getElementById("grace-mins-" + mId);
+    const mins = parseInt(minsInput ? minsInput.value : "", 10);
+    if (!mins || mins < 1 || mins > 300) {
+      return showToast("1 ile 300 dakika arasında süre girin.", "error");
+    }
+
+    m.queue.shift();
+    m.state = "running";
+    m.endTime = Date.now() + mins * 60 * 1000;
+    m.graceEndTime = null;
+    m.userId = currentUser.id;
+    m.userName = currentUser.name;
+    m.notifiedQueueUserId = null;
+    m.notifiedOwner = false;
+    if (saveDB()) {
+      renderMachines();
+      showToast(`${m.name} başlatıldı (${mins} dk).`, "success");
+    }
+  }
+
+  function finishMyMachine(mId) {
+    const m = db.machines.find(x => x.id === mId);
+    if (!m) return;
+    if (m.userId !== currentUser.id) return showToast("Bu makineyi sadece başlatan kişi bitirebilir.", "error");
+
+    if (m.queue.length > 0) {
+      enterGraceForNext(m, Date.now());
+    } else {
+      resetMachineToFree(m);
+    }
+    if (saveDB()) {
+      renderAll();
+      showToast("İşlem tamamlandı.", "success");
+    }
+  }
+
+  function getMachineDisplayMeta(m, now) {
+    if (m.state === "running") {
+      const remSec = Math.max(1, Math.ceil((m.endTime - now) / 1000));
+      const remMin = Math.ceil(remSec / 60);
+      return {
+        pillClass: "busy",
+        pillText: `Çalışıyor (${remMin} dk)`,
+        infoText: `Kullanıcı: ${m.userName || "-"}`
+      };
+    }
+    if (m.state === "grace") {
+      const remSec = Math.max(1, Math.ceil((m.graceEndTime - now) / 1000));
+      const remMinText = remSec >= 60 ? `${Math.ceil(remSec / 60)} dk` : `${remSec} sn`;
+      const firstName = m.queue[0] ? m.queue[0].name : "-";
+      return {
+        pillClass: "pending",
+        pillText: `Bekleniyor (${remMinText})`,
+        infoText: `Sıradaki: ${firstName}`
+      };
+    }
+    return {
+      pillClass: "free",
+      pillText: "Boş",
+      infoText: "Kullanıma hazır"
+    };
+  }
+
+  function renderMachines() {
+    const canAddDelete = isFullAdmin(currentUser.role);
+    document.getElementById("adminMachineBox").classList.toggle("hidden", !canAddDelete);
+    if (canAddDelete && adminGenderFilter !== "all") {
+      document.getElementById("newMachineGender").value = adminGenderFilter;
+    }
+
+    const now = Date.now();
+    if (processMachinesState(now)) saveDB();
+
+    const visibleMachines = db.machines.filter(m => matchesGenderScope(m.gender || "girl", currentUser));
+
+    if (!visibleMachines.length) {
+      document.getElementById("machinesList").innerHTML = `<p class="muted">Makine bulunmuyor.</p>`;
+      return;
+    }
+
+    document.getElementById("machinesList").innerHTML = visibleMachines.map(m => {
+      const isOwner = m.userId === currentUser.id;
+      const inQueue = m.queue.some(q => q.id === currentUser.id);
+      const isFirstInQueue = m.queue.length > 0 && m.queue[0].id === currentUser.id;
+      const meta = getMachineDisplayMeta(m, now);
+
+      let actionsHtml = "";
+      if (m.state === "free") {
+        actionsHtml = `
+          <div class="row" style="gap:6px;">
+            <input id="mins-${escapeHTML(m.id)}" type="number" min="1" max="300" placeholder="Dk" style="width:80px; padding:6px 8px;" />
+            <button type="button" class="success sm" onclick="startMachine('${escapeHTML(m.id)}')">Başlat</button>
+          </div>
+        `;
+      } else if (m.state === "running") {
+        if (isOwner) {
+          actionsHtml = `<button type="button" class="danger sm" onclick="finishMyMachine('${escapeHTML(m.id)}')">Bitir</button>`;
+        } else if (inQueue) {
+          actionsHtml = `<button type="button" class="secondary sm" onclick="leaveQueue('${escapeHTML(m.id)}')">Sıradan Çık</button>`;
+        } else {
+          actionsHtml = `<button type="button" class="secondary sm" onclick="joinQueue('${escapeHTML(m.id)}')">Sıraya Gir</button>`;
+        }
+      } else if (m.state === "grace") {
+        if (isFirstInQueue) {
+          actionsHtml = `
+            <div class="row" style="gap:6px;">
+              <input id="grace-mins-${escapeHTML(m.id)}" type="number" min="1" max="300" placeholder="Dk" style="width:72px; padding:6px 8px;" />
+              <button type="button" class="success sm" onclick="claimGraceMachine('${escapeHTML(m.id)}')">Başlat</button>
+              <button type="button" class="secondary sm" onclick="leaveQueue('${escapeHTML(m.id)}')">Çık</button>
+            </div>
+          `;
+        } else if (inQueue) {
+          actionsHtml = `<button type="button" class="secondary sm" onclick="leaveQueue('${escapeHTML(m.id)}')">Sıradan Çık</button>`;
+        }
+      }
+
+      const queueText = m.queue.length ? m.queue.map(q => escapeHTML(q.name)).join(", ") : "-";
+
+      return `
+        <div class="list-item" id="machine-card-${escapeHTML(m.id)}">
+          <div class="row">
+            <div class="row" style="gap:6px;">
+              <b>${escapeHTML(m.name)}</b>
+              ${getGenderBadgeHTML(m.gender || "girl")}
+            </div>
+            <div class="row">
+              <span id="machine-pill-${escapeHTML(m.id)}" class="status-pill ${meta.pillClass}">${escapeHTML(meta.pillText)}</span>
+              ${canAddDelete ? `<button type="button" class="danger sm" onclick="deleteMachine('${escapeHTML(m.id)}')">Sil</button>` : ""}
+            </div>
+          </div>
+          <p id="machine-info-${escapeHTML(m.id)}" class="muted" style="margin:8px 0 4px;">${escapeHTML(meta.infoText)}</p>
+          <p id="machine-queue-${escapeHTML(m.id)}" class="muted" style="margin:0;">Sıra: ${queueText}</p>
+          <div class="row" style="margin-top:10px;">
+            ${actionsHtml}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function tickMachinesText() {
+    if (!currentUser) return;
+    const now = Date.now();
+    const snacksExpired = cleanupExpiredSnacks(now);
+    const prevStates = db.machines.map(m => `${m.id}:${m.state}:${m.queue.length}`);
+    const machinesChanged = processMachinesState(now);
+    const nextStates = db.machines.map(m => `${m.id}:${m.state}:${m.queue.length}`);
+
+    if (snacksExpired || machinesChanged) {
+      saveDB();
+    }
+
+    if (prevStates.join("|") !== nextStates.join("|")) {
+      renderAll();
+      return;
+    }
+
+    if (activeTab === "laundry") {
+      db.machines.forEach(m => {
+        const pillEl = document.getElementById("machine-pill-" + m.id);
+        const infoEl = document.getElementById("machine-info-" + m.id);
+        if (pillEl && infoEl) {
+          const meta = getMachineDisplayMeta(m, now);
+          pillEl.className = `status-pill ${meta.pillClass}`;
+          pillEl.textContent = meta.pillText;
+          infoEl.textContent = meta.infoText;
+        }
+      });
+    } else if (snacksExpired && activeTab === "snack") {
+      renderSnacks();
+    }
+  }
+
+  setInterval(tickMachinesText, 1000);
+
+  // --- ÖDÜNÇ EŞYA PAYLAŞIMI ---
+  function createBorrowRequest() {
+    const input = document.getElementById("borrowItemInput");
+    const item = input.value.trim();
+    if (!item) return showToast("Eşya adı girin.", "error");
+
+    const reqGender = isFullAdmin(currentUser.role)
+      ? (adminGenderFilter === "all" ? "girl" : adminGenderFilter)
+      : (currentUser.gender || "girl");
+
+    db.borrowRequests.unshift({
+      id: "b_" + Date.now(),
+      item,
+      gender: reqGender,
+      requesterId: currentUser.id,
+      requesterName: currentUser.name,
+      requesterRoom: currentUser.room,
+      status: "open",
+      helperText: ""
+    });
+    pushNotif("all", `${getGenderLabel(reqGender)} • ${currentUser.room} (${currentUser.name}): "${item}"`, reqGender);
+    input.value = "";
+    if (saveDB()) {
+      renderAll();
+      showToast("İstek gönderildi.", "success");
+    }
+  }
+
+  function markHasItem(id) {
+    const req = db.borrowRequests.find(r => r.id === id);
+    if (!req) return;
+    req.status = "found";
+    req.helperText = `${currentUser.room} (${currentUser.name})`;
+    pushNotif(req.requesterId, `"${req.item}" isteğine yanıt: ${currentUser.room}`);
+    if (saveDB()) {
+      renderAll();
+      showToast("Yanıt iletildi.", "success");
+    }
+  }
+
+  function completeOrDeleteBorrow(id) {
+    db.borrowRequests = db.borrowRequests.filter(r => r.id !== id);
+    if (saveDB()) {
+      renderBorrow();
+      showToast("Güncellendi.", "info");
+    }
+  }
+
+  function renderBorrow() {
+    const list = db.borrowRequests.filter(r => matchesGenderScope(r.gender || "girl", currentUser));
+    document.getElementById("borrowList").innerHTML = list.length
+      ? list.map(r => {
+        const isRequester = r.requesterId === currentUser.id;
+        return `
+          <div class="list-item">
+            <div class="row">
+              <div>
+                <b>${escapeHTML(r.item)}</b>
+                ${getGenderBadgeHTML(r.gender || "girl")}
+                <span class="muted">• ${escapeHTML(r.requesterName)} (${escapeHTML(r.requesterRoom)})</span>
+              </div>
+              <div class="row">
+                ${r.status === "open"
+                  ? (!isRequester ? `<button type="button" class="success sm" onclick="markHasItem('${escapeHTML(r.id)}')">Bende Var</button>` : `<span class="status-pill pending">Bekleniyor</span>`)
+                  : `<span class="status-pill free">${escapeHTML(r.helperText)}</span>`}
+                ${isRequester && r.status === "found"
+                  ? `<button type="button" class="success sm" onclick="completeOrDeleteBorrow('${escapeHTML(r.id)}')">Tamamlandı</button>`
+                  : ""}
+                ${isRequester
+                  ? `<button type="button" class="danger sm" onclick="completeOrDeleteBorrow('${escapeHTML(r.id)}')">Kaldır</button>`
+                  : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("")
+      : `<p class="muted">İstek bulunmuyor.</p>`;
+  }
+
+  // --- KARGO ---
+  function renderCargo() {
+    const isStaffOrManager = currentUser.role === "staff" || isManager(currentUser.role);
+    document.getElementById("cargoAddBox").classList.toggle("hidden", !isStaffOrManager);
+
+    const students = db.users.filter(u =>
+      u.role === "student" &&
+      u.status === "approved" &&
+      matchesGenderScope(u.gender || "girl", currentUser)
+    );
+
+    document.getElementById("cargoStudentSelect").innerHTML = students.length
+      ? students.map(s => `<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)} (${escapeHTML(s.room)} • ${escapeHTML(getGenderLabel(s.gender))})</option>`).join("")
+      : `<option value="">Öğrenci yok</option>`;
+
+    const visibleCargos = isStaffOrManager
+      ? db.cargos.filter(c => matchesGenderScope(c.gender || "girl", currentUser))
+      : db.cargos.filter(c => c.studentId === currentUser.id);
+
+    document.getElementById("cargoList").innerHTML = visibleCargos.length
+      ? visibleCargos.map(c => `
+        <div class="list-item row">
+          <div>
+            <b>${escapeHTML(c.studentName)}</b> (${escapeHTML(c.room)}) ${getGenderBadgeHTML(c.gender || "girl")} — ${escapeHTML(c.note || "Kargo geldi")}
+          </div>
+          <div class="row">
+            <span class="status-pill free">${escapeHTML(c.status === "delivered" ? "Teslim Alındı" : "Geldi")}</span>
+            ${currentUser.role === "student" && c.status !== "delivered"
+              ? `<button type="button" class="success sm" onclick="takeCargo('${escapeHTML(c.id)}')">Aldım</button>`
+              : ""}
+          </div>
+        </div>
+      `).join("")
+      : `<p class="muted">Kargo kaydı yok.</p>`;
+  }
+
+  function addCargo() {
+    const studentId = document.getElementById("cargoStudentSelect").value;
+    const student = db.users.find(u => u.id === studentId);
+    const noteInput = document.getElementById("cargoNote");
+    const note = noteInput.value.trim();
+    if (!student) return showToast("Öğrenci seçin.", "error");
+
+    db.cargos.unshift({
+      id: "c_" + Date.now(),
+      studentId: student.id,
+      studentName: student.name,
+      room: student.room,
+      gender: student.gender || "girl",
+      note,
+      status: "arrived"
+    });
+    pushNotif(student.id, `Kargonuz geldi${note ? ": " + note : "."}`);
+    noteInput.value = "";
+    if (saveDB()) {
+      renderAll();
+      showToast("Bildirim gönderildi.", "success");
+    }
+  }
+
+  function takeCargo(cargoId) {
+    const c = db.cargos.find(x => x.id === cargoId);
+    if (!c) return;
+    c.status = "delivered";
+    if (saveDB()) {
+      renderCargo();
+      showToast("Teslim alındı.", "success");
+    }
+  }
+
+  // --- GÖRSEL YÜKLEME ---
+  function compressImageToDataURL(file, maxWidth = 1024, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      if (!file) return resolve(null);
+      if (!file.type || !file.type.startsWith("image/")) {
+        return reject(new Error("Geçerli bir görsel seçin."));
+      }
+      if (file.size > MAX_PHOTO_BYTES) {
+        return reject(new Error("Fotoğraf 4 MB sınırını aşıyor."));
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const resultStr = String(reader.result || "");
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const width = img.naturalWidth || img.width || 1;
+            const height = img.naturalHeight || img.height || 1;
+            const scale = Math.min(1, maxWidth / width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(width * scale));
+            canvas.height = Math.max(1, Math.round(height * scale));
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return resolve(resultStr);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality) || resultStr);
+          } catch (e) {
+            resolve(resultStr);
+          }
+        };
+        img.onerror = () => {
+          if (resultStr.startsWith("data:image/")) resolve(resultStr);
+          else reject(new Error("Görsel işlenemedi."));
+        };
+        img.src = resultStr;
+      };
+      reader.onerror = () => reject(new Error("Dosya okunamadı."));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // --- ARA ÖĞÜN ---
+  async function addSnackPost() {
+    if (!isManager(currentUser.role)) return showToast("Yetkiniz yok.", "error");
+    const textEl = document.getElementById("snackText");
+    const genderEl = document.getElementById("snackTargetGender");
+    const fileInput = document.getElementById("snackPhoto");
+    const text = textEl.value.trim();
+    if (!text) return showToast("Duyuru metni girin.", "error");
+
+    const targetGender = isBelletmen(currentUser.role)
+      ? (currentUser.gender || "girl")
+      : (genderEl.value || "girl");
+
+    const subjectLabel = currentUser.subject || (isBelletmen(currentUser.role) ? "Belletmen" : "Yönetici");
+    let imgData = null;
+
+    if (fileInput.files && fileInput.files[0]) {
+      try {
+        imgData = await compressImageToDataURL(fileInput.files[0]);
+      } catch (err) {
+        return showToast(err.message || "Fotoğraf yüklenemedi.", "error");
+      }
+    }
+
+    const now = Date.now();
+    db.snacks.unshift({
+      id: "sn_" + now + "_" + Math.random().toString(36).slice(2, 6),
+      teacherName: currentUser.name,
+      subject: subjectLabel,
+      gender: targetGender,
+      text,
+      photo: imgData,
+      createdAt: now,
+      expiresAt: now + SNACK_TTL_MS,
+      timeText: new Date(now).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
+    });
+
+    pushNotif("all", `Ara öğün (${getGenderLabel(targetGender)}): ${text}`, targetGender);
+    textEl.value = "";
+    fileInput.value = "";
+    if (saveDB()) {
+      renderAll();
+      showToast("Ara öğün paylaşıldı.", "success");
+    }
+  }
+
+  function deleteSnackPost(id) {
+    if (!isManager(currentUser.role)) return showToast("Yetkiniz yok.", "error");
+    db.snacks = db.snacks.filter(s => s.id !== id);
+    if (saveDB()) {
+      renderSnacks();
+      showToast("Silindi.", "info");
+    }
+  }
+
+  function renderSnacks() {
+    cleanupExpiredSnacks(Date.now());
+    const canPostSnack = isManager(currentUser.role);
+    document.getElementById("snackPostBox").classList.toggle("hidden", !canPostSnack);
+
+    const genderSelect = document.getElementById("snackTargetGender");
+    if (canPostSnack && genderSelect) {
+      if (isBelletmen(currentUser.role)) {
+        const g = currentUser.gender || "girl";
+        genderSelect.innerHTML = `<option value="${g}">${escapeHTML(getGenderLabel(g))}</option>`;
+        genderSelect.value = g;
+        genderSelect.disabled = true;
+      } else {
+        genderSelect.disabled = false;
+        genderSelect.innerHTML = `
+          <option value="girl">Kız Yurdu</option>
+          <option value="boy">Erkek Yurdu</option>
+        `;
+        if (adminGenderFilter === "girl" || adminGenderFilter === "boy") {
+          genderSelect.value = adminGenderFilter;
+        }
+      }
+    }
+
+    const visibleSnacks = db.snacks.filter(s => matchesGenderScope(s.gender || "girl", currentUser));
+    const now = Date.now();
+
+    document.getElementById("snackList").innerHTML = visibleSnacks.length
+      ? visibleSnacks.map(s => {
+        const remMs = Math.max(0, (Number(s.expiresAt) || ((Number(s.createdAt) || now) + SNACK_TTL_MS)) - now);
+        const remMins = Math.max(1, Math.ceil(remMs / 60000));
+        const remText = remMins >= 60
+          ? `${Math.floor(remMins / 60)} sa ${remMins % 60} dk`
+          : `${remMins} dk`;
+
+        return `
+          <div class="list-item">
+            <div class="row">
+              <div class="row" style="gap:6px;">
+                <b>${escapeHTML(s.teacherName)}</b>
+                <span class="badge">${escapeHTML(s.subject)}</span>
+                ${getGenderBadgeHTML(s.gender || "girl")}
+              </div>
+              <div class="row" style="gap:8px;">
+                <span class="muted">${escapeHTML(s.timeText || "")} • ${escapeHTML(remText)}</span>
+                ${canPostSnack ? `<button type="button" class="danger sm" onclick="deleteSnackPost('${escapeHTML(s.id)}')">Sil</button>` : ""}
+              </div>
+            </div>
+            <p style="margin:8px 0 0; white-space:pre-line;">${escapeHTML(s.text)}</p>
+            ${s.photo ? `<img class="post-img" src="${s.photo}" alt="Ara öğün" onerror="this.style.display='none'" />` : ""}
+          </div>
+        `;
+      }).join("")
+      : `<p class="muted">Duyuru yok.</p>`;
+  }
+
+  // --- YEMEKHANE & NÖBETÇİ ---
+  function getDutyTargetGender() {
+    if (isBelletmen(currentUser.role)) return currentUser.gender || "girl";
+    if (isFullAdmin(currentUser.role)) {
+      const sel = document.getElementById("dutyGenderSelect");
+      if (sel && (sel.value === "girl" || sel.value === "boy")) return sel.value;
+      return adminGenderFilter === "boy" ? "boy" : "girl";
+    }
+    return currentUser.gender || "girl";
+  }
+
+  async function uploadDutyPhoto() {
+    if (!isManager(currentUser.role)) return showToast("Yetkiniz yok.", "error");
+    const gender = getDutyTargetGender();
+    const caption = document.getElementById("dutyPhotoCaption").value.trim() || `${getGenderLabel(gender)} Nöbetçi Listesi`;
+    const fileInput = document.getElementById("dutyPhotoInput");
+    if (!fileInput.files || !fileInput.files[0]) return showToast("Fotoğraf seçin.", "error");
+
+    let imgData = null;
+    try {
+      imgData = await compressImageToDataURL(fileInput.files[0], 1200, 0.85);
+    } catch (err) {
+      return showToast(err.message || "Fotoğraf yüklenemedi.", "error");
+    }
+
+    db.dutyPhotos[gender] = {
+      gender,
+      caption,
+      photo: imgData,
+      updatedBy: currentUser.name,
+      updatedAt: new Date().toLocaleString("tr-TR")
+    };
+    fileInput.value = "";
+    pushNotif("all", `${getGenderLabel(gender)} nöbetçi listesi güncellendi.`, gender);
+    if (saveDB()) {
+      renderAll();
+      showToast("Fotoğraf kaydedildi.", "success");
+    }
+  }
+
+  function deleteDutyPhoto() {
+    if (!isManager(currentUser.role)) return showToast("Yetkiniz yok.", "error");
+    const gender = getDutyTargetGender();
+    if (!db.dutyPhotos[gender]) return showToast("Kayıtlı fotoğraf yok.", "info");
+    if (!confirm("Nöbetçi fotoğrafı silinsin mi?")) return;
+    db.dutyPhotos[gender] = null;
+    document.getElementById("dutyPhotoCaption").value = "";
+    document.getElementById("dutyPhotoInput").value = "";
+    if (saveDB()) {
+      renderAll();
+      showToast("Fotoğraf silindi.", "info");
+    }
+  }
+
+  function renderDining() {
+    const canManage = isManager(currentUser.role);
+    document.getElementById("studentDiningBox").classList.toggle("hidden", canManage);
+    document.getElementById("dutyManageBox").classList.toggle("hidden", !canManage);
+
+    const defaultGender = isBelletmen(currentUser.role)
+      ? (currentUser.gender || "girl")
+      : (isFullAdmin(currentUser.role) ? (adminGenderFilter === "boy" ? "boy" : "girl") : (currentUser.gender || "girl"));
+
+    const dutySel = document.getElementById("dutyGenderSelect");
+    if (canManage && dutySel) {
+      if (isBelletmen(currentUser.role)) {
+        dutySel.innerHTML = `<option value="${defaultGender}">${escapeHTML(getGenderLabel(defaultGender))}</option>`;
+        dutySel.value = defaultGender;
+        dutySel.disabled = true;
+      } else {
+        const prevVal = dutySel.value;
+        dutySel.disabled = false;
+        dutySel.innerHTML = `<option value="girl">Kız Yurdu</option><option value="boy">Erkek Yurdu</option>`;
+        dutySel.value = (prevVal === "girl" || prevVal === "boy") ? prevVal : defaultGender;
+      }
+    }
+
+    const activeDutyGender = canManage ? (dutySel.value || defaultGender) : defaultGender;
+    const badgeEl = document.getElementById("dutyScopeBadge");
+    badgeEl.className = `badge ${activeDutyGender === "girl" ? "girl" : "boy"}`;
+    badgeEl.textContent = getGenderLabel(activeDutyGender);
+
+    const currentDutyPhoto = db.dutyPhotos[activeDutyGender];
+    const photoViewEl = document.getElementById("dutyCurrentPhotoView");
+
+    if (currentDutyPhoto && currentDutyPhoto.photo) {
+      photoViewEl.innerHTML = `
+        <div class="list-item" style="background:#fff; margin-top:0;">
+          <div class="row">
+            <b>${escapeHTML(currentDutyPhoto.caption || "Nöbetçi Listesi")}</b>
+            <span class="muted">${escapeHTML(currentDutyPhoto.updatedBy || "")} • ${escapeHTML(currentDutyPhoto.updatedAt || "")}</span>
+          </div>
+          <img class="duty-img" src="${currentDutyPhoto.photo}" alt="Nöbetçi listesi" onerror="this.style.display='none'" />
+        </div>
+      `;
+    } else {
+      photoViewEl.innerHTML = `<p class="muted" style="margin:4px 0 0;">Fotoğraf yüklenmemiş.</p>`;
+    }
+
+    const reviews = db.diningReviews.filter(r => matchesGenderScope(r.gender || "girl", currentUser));
+    const summaryEl = document.getElementById("diningSummary");
+    if (reviews.length) {
+      const avg = (
+        reviews.reduce((acc, item) => acc + (parseInt(item.rating, 10) || 0), 0) /
+        reviews.length
+      ).toFixed(1);
+      summaryEl.innerHTML = `
+        <div class="stat-chip">Ortalama: <b>${escapeHTML(avg)} / 5</b></div>
+        <div class="stat-chip">Toplam: <b>${reviews.length}</b></div>
+      `;
+    } else {
+      summaryEl.innerHTML = `<div class="stat-chip">Henüz puan yok</div>`;
+    }
+
+    document.getElementById("diningReviewsList").innerHTML = reviews.length
+      ? reviews.map(r => `
+        <div class="list-item">
+          <div class="row">
+            <div><b>${escapeHTML(r.userName)} (${escapeHTML(r.room)})</b> • <b>${escapeHTML(r.rating)}/5</b></div>
+            ${getGenderBadgeHTML(r.gender || "girl")}
+          </div>
+          <p style="margin:6px 0 0;">${escapeHTML(r.comment)}</p>
+        </div>
+      `).join("")
+      : `<p class="muted">Kayıt yok.</p>`;
+  }
+
+  function addDiningReview() {
+    const commentEl = document.getElementById("diningComment");
+    const comment = commentEl.value.trim();
+    const rating = parseInt(document.getElementById("diningRating").value, 10) || 5;
+    if (!comment) return showToast("Yorum yazın.", "error");
+
+    const revGender = currentUser.gender || "girl";
+    db.diningReviews.unshift({
+      id: "dr_" + Date.now(),
+      userName: currentUser.name,
+      room: currentUser.room,
+      gender: revGender,
+      rating,
+      comment
+    });
+    pushNotif("school_admin", `Yemekhane (${getGenderLabel(revGender)} • ${currentUser.room}): ${rating}/5 - ${comment}`);
+    commentEl.value = "";
+    if (saveDB()) {
+      renderAll();
+      showToast("Kaydedildi.", "success");
+    }
+  }
+
+  // --- SPOR SALONU (AYNI GÜNDE BİRDEN FAZLA SAAT/SEANS) ---
+  function startEditGymSlot(slotId) {
+    if (!isManager(currentUser.role)) return;
+    const slot = db.gymWeekly.find(x => x.id === slotId);
+    if (!slot) return;
+    editingGymId = slotId;
+    document.getElementById("gymDaySelect").value = slot.day;
+    document.getElementById("gymDayHoursInput").value = slot.hours || "";
+    document.getElementById("gymDayNoteInput").value = slot.note || "";
+    document.getElementById("gymFormTitle").textContent = "Seansı Düzenle";
+    document.getElementById("gymSaveBtn").textContent = "Değişikliği Kaydet";
+    document.getElementById("gymCancelEditBtn").classList.remove("hidden");
+    document.getElementById("gymDayHoursInput").focus();
+  }
+
+  function cancelGymEdit() {
+    editingGymId = null;
+    document.getElementById("gymDayHoursInput").value = "";
+    document.getElementById("gymDayNoteInput").value = "";
+    document.getElementById("gymFormTitle").textContent = "Günlük Saat / Seans Ekle";
+    document.getElementById("gymSaveBtn").textContent = "Saat / Seans Ekle";
+    document.getElementById("gymCancelEditBtn").classList.add("hidden");
+  }
+
+  function saveGymDayRow() {
+    if (!isManager(currentUser.role)) return showToast("Yetkiniz yok.", "error");
+    const day = document.getElementById("gymDaySelect").value;
+    const hours = document.getElementById("gymDayHoursInput").value.trim();
+    const note = document.getElementById("gymDayNoteInput").value.trim();
+    if (!hours) return showToast("Saat aralığı girin.", "error");
+
+    if (editingGymId) {
+      db.gymWeekly = normalizeGymWeekly(db.gymWeekly).map(item =>
+        item.id === editingGymId ? { ...item, day, hours, note } : item
+      );
+      showToast(`${day} saati güncellendi.`, "success");
+      cancelGymEdit();
+    } else {
+      db.gymWeekly.push({
+        id: "gym_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        day,
+        hours,
+        note
+      });
+      showToast(`${day} için yeni saat eklendi.`, "success");
+    }
+
+    pushNotif("all", `Spor salonu (${day}): ${hours}${note ? " • " + note : ""}`);
+    if (saveDB()) {
+      renderGymWeeklyTable();
+    }
+  }
+
+  function deleteGymSlot(slotId) {
+    if (!isManager(currentUser.role)) return showToast("Yetkiniz yok.", "error");
+    db.gymWeekly = normalizeGymWeekly(db.gymWeekly).filter(item => item.id !== slotId);
+    if (editingGymId === slotId) cancelGymEdit();
+    if (saveDB()) {
+      renderGymWeeklyTable();
+      showToast("Saat silindi.", "info");
+    }
+  }
+
+  function renderGymWeeklyTable() {
+    db.gymWeekly = normalizeGymWeekly(db.gymWeekly);
+    const canManage = isManager(currentUser.role);
+    document.getElementById("gymManageBox").classList.toggle("hidden", !canManage);
+    document.getElementById("gymActionHeader").classList.toggle("hidden", !canManage);
+
+    const orderedSlots = [...db.gymWeekly].sort((a, b) => {
+      const ia = WEEK_DAYS.indexOf(a.day);
+      const ib = WEEK_DAYS.indexOf(b.day);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+
+    const tbody = document.getElementById("gymWeeklyTableBody");
+    if (!orderedSlots.length) {
+      tbody.innerHTML = `<tr><td colspan="${canManage ? 4 : 3}" class="muted">Saat kaydı yok.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = orderedSlots.map(row => `
+      <tr>
+        <td><b>${escapeHTML(row.day)}</b></td>
+        <td><span class="badge">${escapeHTML(row.hours || "-")}</span></td>
+        <td class="muted">${escapeHTML(row.note || "-")}</td>
+        ${canManage ? `
+          <td>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="secondary sm" onclick="startEditGymSlot('${escapeHTML(row.id)}')">Düzenle</button>
+              <button type="button" class="danger sm" onclick="deleteGymSlot('${escapeHTML(row.id)}')">Sil</button>
+            </div>
+          </td>
+        ` : ""}
+      </tr>
+    `).join("");
+  }
+
+  // --- ŞİKAYET ---
+  function addComplaint() {
+    const textEl = document.getElementById("complaintText");
+    const text = textEl.value.trim();
+    if (!text) return showToast("Açıklama yazın.", "error");
+
+    const compGender = currentUser.gender || "girl";
+    db.complaints.unshift({
+      id: "k_" + Date.now(),
+      userId: currentUser.id,
+      userName: currentUser.name,
+      room: currentUser.room,
+      gender: compGender,
+      text,
+      status: "İnceleniyor"
+    });
+    pushNotif("school_admin", `Şikayet (${getGenderLabel(compGender)} • ${currentUser.room}): ${text}`);
+    textEl.value = "";
+    if (saveDB()) {
+      renderAll();
+      showToast("Gönderildi.", "success");
+    }
+  }
+
+  function toggleComplaintStatus(id) {
+    if (!isManager(currentUser.role)) return showToast("Yetkiniz yok.", "error");
+    const c = db.complaints.find(x => x.id === id);
+    if (!c) return;
+    c.status = c.status === "İnceleniyor" ? "Çözüldü" : "İnceleniyor";
+    if (c.userId) pushNotif(c.userId, `Şikayet durumu: ${c.status}`);
+    if (saveDB()) {
+      renderAll();
+      showToast("Durum güncellendi.", "info");
+    }
+  }
+
+  function renderComplaints() {
+    const canManage = isManager(currentUser.role);
+    document.getElementById("studentComplaintBox").classList.toggle("hidden", canManage);
+
+    const visibleComplaints = canManage
+      ? db.complaints.filter(c => matchesGenderScope(c.gender || "girl", currentUser))
+      : db.complaints.filter(c => c.userId === currentUser.id || c.userName === currentUser.name);
+
+    document.getElementById("complaintsList").innerHTML = visibleComplaints.length
+      ? visibleComplaints.map(c => `
+        <div class="list-item row">
+          <div>
+            <b>${escapeHTML(c.userName)} (${escapeHTML(c.room)})</b> ${getGenderBadgeHTML(c.gender || "girl")}: ${escapeHTML(c.text)}
+          </div>
+          <div class="row">
+            <span class="status-pill ${c.status === "Çözüldü" ? "free" : "pending"}">${escapeHTML(c.status)}</span>
+            ${canManage ? `<button type="button" class="secondary sm" onclick="toggleComplaintStatus('${escapeHTML(c.id)}')">Durum Değiştir</button>` : ""}
+          </div>
+        </div>
+      `).join("")
+      : `<p class="muted">Kayıt yok.</p>`;
+  }
+
+  // --- ANLIK MESAJ ---
+  function sendChatMessage() {
+    const input = document.getElementById("chatInput");
+    const text = input.value.trim();
+    if (!text) return;
+    db.messages.push({
+      id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+      senderId: currentUser.id,
+      senderName: currentUser.name,
+      senderRole: getUserRoleLabel(currentUser),
+      text,
+      deleted: false,
+      deletedAt: null,
+      timeText: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
+    });
+    if (db.messages.length > 250) {
+      db.messages = db.messages.slice(-250);
+    }
+    input.value = "";
+    if (saveDB()) {
+      renderChat();
+    }
+  }
+
+  function deleteChatMessage(msgId) {
+    const m = db.messages.find(x => x.id === msgId);
+    if (!m || m.senderId !== currentUser.id) return;
+    m.deleted = true;
+    m.text = "";
+    m.deletedAt = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    if (saveDB()) {
+      renderChat();
+      showToast("Mesaj silindi.", "info");
+    }
+  }
+
+  function renderChat() {
+    const box = document.getElementById("chatMessages");
+    if (!db.messages.length) {
+      box.innerHTML = `<p class="muted">Mesaj yok.</p>`;
+      return;
+    }
+    box.innerHTML = db.messages.map(m => {
+      const isMine = m.senderId === currentUser.id;
+      if (m.deleted) {
+        return `
+          <div class="list-item">
+            <div class="row">
+              <span class="deleted-msg">${escapeHTML(m.senderName)} bu mesajı sildi</span>
+              <span class="muted">${escapeHTML(m.deletedAt || m.timeText || "")}</span>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="list-item">
+          <div class="row">
+            <div><b>${escapeHTML(m.senderName)}</b> <span class="muted">(${escapeHTML(m.senderRole)})</span></div>
+            <div class="row" style="gap:8px;">
+              <span class="muted">${escapeHTML(m.timeText || "")}</span>
+              ${isMine ? `<button type="button" class="danger sm" onclick="deleteChatMessage('${escapeHTML(m.id)}')">Sil</button>` : ""}
+            </div>
+          </div>
+          <p style="margin:6px 0 0; white-space:pre-line;">${escapeHTML(m.text)}</p>
+        </div>
+      `;
+    }).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  // --- YURT KURALLARI ---
+  function renderRules() {
+    document.getElementById("rulesReadView").textContent = db.school
+      ? db.school.rules
+      : "Kural tanımlanmadı.";
+    const canEditRules = isFullAdmin(currentUser.role);
+    document.getElementById("rulesEditBox").classList.toggle("hidden", !canEditRules);
+    if (canEditRules && db.school) {
+      document.getElementById("rulesTextarea").value = db.school.rules || "";
+    }
+  }
+
+  function saveRules() {
+    if (!isFullAdmin(currentUser.role)) return showToast("Yetkiniz yok.", "error");
+    if (!db.school) return;
+    db.school.rules = document.getElementById("rulesTextarea").value;
+    if (saveDB()) {
+      renderRules();
+      showToast("Kaydedildi.", "success");
+    }
+  }
+
+  // --- YÖNETİCİ PANELİ ---
+  function saveAdminEmail() {
+    if (!isFullAdmin(currentUser.role)) return showToast("Yetkiniz yok.", "error");
+    const email = (document.getElementById("adminEmailInput").value || "").trim();
+    if (!email || !email.includes("@")) return showToast("Geçerli e-posta girin.", "error");
+    if (db.school) db.school.adminEmail = email;
+    currentUser.email = email;
+    const u = db.users.find(x => x.id === currentUser.id);
+    if (u) u.email = email;
+    if (saveDB()) {
+      showToast("Yönetici e-postası kaydedildi.", "success");
+    }
+  }
+
+  function assignNewCredentialsByAdmin() {
+    if (!isFullAdmin(currentUser.role)) {
+      return showToast("Yeni kullanıcı adı ve şifre verme yetkisi sadece yöneticidedir.", "error");
+    }
+    const targetId = document.getElementById("resetTargetUserSelect").value;
+    const newUsername = (document.getElementById("resetNewUsername").value || "").trim();
+    const newPass = document.getElementById("resetNewPassword").value || "";
+
+    const targetUser = db.users.find(u => u.id === targetId && (u.role === "belletmen" || u.role === "student"));
+    if (!targetUser) return showToast("Belletmen hoca veya öğrenci seçin.", "error");
+    if (newUsername.length < 3 || /\s/.test(newUsername)) {
+      return showToast("Kullanıcı adı boşluksuz ve en az 3 karakter olmalıdır.", "error");
+    }
+    if (newPass.length < 4) {
+      return showToast("Şifre en az 4 karakter olmalıdır.", "error");
+    }
+    if (db.users.some(u => u.id !== targetUser.id && u.username.toLowerCase() === newUsername.toLowerCase())) {
+      return showToast("Bu kullanıcı adı zaten kullanılıyor.", "error");
+    }
+
+    targetUser.username = newUsername;
+    targetUser.pass = newPass;
+    pushNotif(targetUser.id, `Yönetici yeni giriş bilgilerinizi oluşturdu — Kullanıcı Adı: ${newUsername} | Şifre: ${newPass}`);
+
+    if (saveDB()) {
+      document.getElementById("resetNewUsername").value = "";
+      document.getElementById("resetNewPassword").value = "";
+      renderAdmin();
+      showToast(`${targetUser.name} için yeni kullanıcı adı ve şifre oluşturuldu.`, "success");
+    }
+  }
+
+  function renderAdmin() {
+    if (!isManager(currentUser.role)) return;
+    const canApprove = isFullAdmin(currentUser.role);
+    document.getElementById("adminSchoolCode").textContent = db.school ? db.school.code : "-";
+    document.getElementById("adminRoleHint").textContent = canApprove
+      ? `E-posta: ${(db.school && db.school.adminEmail) || currentUser.email || "Tanımlı değil"}`
+      : `${getGenderLabel(currentUser.gender)} Belletmen`;
+
+    document.getElementById("adminEmailConfigBox").classList.toggle("hidden", !canApprove);
+    document.getElementById("adminCredentialResetBox").classList.toggle("hidden", !canApprove);
+
+    if (canApprove) {
+      const emailInput = document.getElementById("adminEmailInput");
+      if (emailInput && document.activeElement !== emailInput) {
+        emailInput.value = (db.school && db.school.adminEmail) || currentUser.email || "";
+      }
+
+      const resetSelect = document.getElementById("resetTargetUserSelect");
+      const prevSelected = resetSelect.value;
+      const eligibleUsers = db.users.filter(u => u.role === "belletmen" || u.role === "student");
+      resetSelect.innerHTML = eligibleUsers.length
+        ? eligibleUsers.map(u => `<option value="${escapeHTML(u.id)}">${escapeHTML(u.name)} (${u.role === "belletmen" ? "Belletmen" : "Öğrenci"} • ${escapeHTML(getGenderLabel(u.gender))})</option>`).join("")
+        : `<option value="">Kayıtlı belletmen veya öğrenci yok</option>`;
+      if (prevSelected && eligibleUsers.some(u => u.id === prevSelected)) {
+        resetSelect.value = prevSelected;
+      }
+    }
+
+    const pending = db.users.filter(u =>
+      u.status === "pending" &&
+      (canApprove
+        ? (adminGenderFilter === "all" || u.gender === adminGenderFilter || u.role === "staff")
+        : u.gender === currentUser.gender)
+    );
+
+    document.getElementById("pendingUsersList").innerHTML = pending.length
+      ? pending.map(u => `
+        <div class="list-item row">
+          <div>
+            <b>${escapeHTML(u.name)}</b>
+            ${getGenderBadgeHTML(u.gender)}
+            <span class="muted">(${escapeHTML(getUserRoleLabel(u))})</span>
+          </div>
+          ${canApprove
+            ? `<button type="button" class="success sm" onclick="approveUser('${escapeHTML(u.id)}')">Onayla</button>`
+            : `<span class="status-pill pending">Yönetici Onayı</span>`}
+        </div>
+      `).join("")
+      : `<p class="muted">Bekleyen kullanıcı yok.</p>`;
+
+    const approvedStudents = db.users.filter(u =>
+      u.status === "approved" &&
+      u.role === "student" &&
+      matchesGenderScope(u.gender || "girl", currentUser)
+    );
+
+    const approvedBelletmen = db.users.filter(u =>
+      u.status === "approved" &&
+      u.role === "belletmen" &&
+      matchesGenderScope(u.gender || "girl", currentUser)
+    );
+
+    const approvedStaff = db.users.filter(u =>
+      u.status === "approved" &&
+      u.role === "staff" &&
+      canApprove
+    );
+
+    const roomMap = new Map();
+    approvedStudents.forEach(st => {
+      const rKey = normalizeRoomName(st.room);
+      if (!roomMap.has(rKey)) roomMap.set(rKey, []);
+      roomMap.get(rKey).push(st);
+    });
+
+    const sortedRooms = Array.from(roomMap.keys()).sort((a, b) =>
+      a.localeCompare(b, "tr", { numeric: true, sensitivity: "base" })
+    );
+
+    document.getElementById("approvedStudentsByRoom").innerHTML = sortedRooms.length
+      ? sortedRooms.map(roomName => {
+        const list = roomMap.get(roomName);
+        return `
+          <div class="room-group">
+            <div class="row" style="margin-bottom:6px;">
+              <b>🛏️ ${escapeHTML(roomName)}</b>
+              <span class="badge neutral">${list.length}</span>
+            </div>
+            ${list.map(st => `
+              <div class="list-item row" style="margin-top:6px; padding:8px 10px; background:#fff;">
+                <div>
+                  <b>${escapeHTML(st.name)}</b>
+                  <div class="muted">Kullanıcı: ${escapeHTML(st.username)}</div>
+                </div>
+                ${canApprove && st.id !== currentUser.id ? `
+                  <div class="row" style="gap:4px;">
+                    <button type="button" class="secondary sm" onclick="setPendingUser('${escapeHTML(st.id)}')">Askıya Al</button>
+                    <button type="button" class="danger sm" onclick="deleteUser('${escapeHTML(st.id)}')">Sil</button>
+                  </div>
+                ` : ""}
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }).join("")
+      : `<p class="muted">Öğrenci yok.</p>`;
+
+    document.getElementById("approvedBelletmenList").innerHTML = approvedBelletmen.length
+      ? approvedBelletmen.map(b => `
+        <div class="list-item row">
+          <div>
+            <b>${escapeHTML(b.name)}</b>
+            ${getGenderBadgeHTML(b.gender)}
+            <div class="muted">${escapeHTML(b.subject || "Belletmen")} • Kullanıcı: ${escapeHTML(b.username)}</div>
+          </div>
+          ${canApprove && b.id !== currentUser.id ? `
+            <div class="row" style="gap:4px;">
+              <button type="button" class="secondary sm" onclick="setPendingUser('${escapeHTML(b.id)}')">Askıya Al</button>
+              <button type="button" class="danger sm" onclick="deleteUser('${escapeHTML(b.id)}')">Sil</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("")
+      : `<p class="muted">Belletmen yok.</p>`;
+
+    document.getElementById("approvedStaffList").innerHTML = approvedStaff.length
+      ? approvedStaff.map(sf => `
+        <div class="list-item row">
+          <div>
+            <b>${escapeHTML(sf.name)}</b>
+            <div class="muted">Kullanıcı: ${escapeHTML(sf.username)}</div>
+          </div>
+          ${canApprove && sf.id !== currentUser.id ? `
+            <div class="row" style="gap:4px;">
+              <button type="button" class="secondary sm" onclick="setPendingUser('${escapeHTML(sf.id)}')">Askıya Al</button>
+              <button type="button" class="danger sm" onclick="deleteUser('${escapeHTML(sf.id)}')">Sil</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("")
+      : `<p class="muted">Görevli yok.</p>`;
+  }
+
+  function approveUser(id) {
+    if (!isFullAdmin(currentUser.role)) return showToast("Yetkiniz yok.", "error");
+    const u = db.users.find(x => x.id === id);
+    if (!u) return;
+    u.status = "approved";
+    pushNotif(u.id, "Kaydınız onaylandı.");
+    if (saveDB()) {
+      renderAll();
+      showToast(`${u.name} onaylandı.`, "success");
+    }
+  }
+
+  function setPendingUser(id) {
+    if (!isFullAdmin(currentUser.role)) return showToast("Yetkiniz yok.", "error");
+    const u = db.users.find(x => x.id === id);
+    if (!u || u.id === currentUser.id) return;
+    u.status = "pending";
+    if (saveDB()) {
+      renderAll();
+      showToast("Askıya alındı.", "info");
+    }
+  }
+
+  function deleteUser(id) {
+    if (!isFullAdmin(currentUser.role)) return showToast("Yetkiniz yok.", "error");
+    const u = db.users.find(x => x.id === id);
+    if (!u || u.id === currentUser.id) return;
+    if (!confirm(`"${u.name}" silinsin mi?`)) return;
+    db.users = db.users.filter(x => x.id !== id);
+    if (saveDB()) {
+      renderAll();
+      showToast("Silindi.", "info");
+    }
+  }
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === DB_KEY) {
+      db = loadDB();
+      if (currentUser) {
+        renderAll();
+      } else {
+        renderAdminMailLog();
+      }
+    }
+  });
+
+  toggleRegFields();
+  renderAdminMailLog();
+</script>
+</body>
+</html>
